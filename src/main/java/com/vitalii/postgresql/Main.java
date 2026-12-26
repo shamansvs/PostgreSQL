@@ -1,45 +1,33 @@
 package com.vitalii.postgresql;
 
-import jakarta.validation.Validation;
-import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
+import com.vitalii.postgresql.config.DatabaseConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.math.BigDecimal;
-import java.sql.DriverManager;
+import java.sql.Connection;
 import java.sql.SQLException;
 
 public class Main {
-    public static void main(String[] args) throws SQLException {
-        String url = "jdbc:postgresql://127.0.0.1:5432/store_inventory";
-        String user = "postgres";
-        String password = System.getenv("DB_PASSWORD");
+    private static final Logger log = LoggerFactory.getLogger(Main.class);
 
-        if (password == null || password.isEmpty()) {
-            System.err.println("Задай змінну середовища DB_PASSWORD.");
-            return;
+    public static void main(String[] args) {
+        log.info("Application started");
+
+        try (Connection connection = DatabaseConfig.fromEnvironment().getConnection()) {
+
+            log.info("Database connection established");
+            log.debug("AutoCommit enabled: {}", connection.getAutoCommit());
+
+        } catch (IllegalStateException e) {
+            log.error("Configuration error: {}", e.getMessage());
+            System.exit(1);
+
+        } catch (SQLException e) {
+            log.error("Database error. SQLState={}, errorCode={}",
+                    e.getSQLState(), e.getErrorCode());
+            System.exit(1);
         }
 
-        var dto = new InventoryDto(
-                1L, "HAMMER-001", new BigDecimal("299.90"), 5);
-
-        try (var factory = Validation.byDefaultProvider()
-                .configure()
-                .messageInterpolator(new ParameterMessageInterpolator())
-                .buildValidatorFactory()) {
-
-            var violations = factory.getValidator().validate(dto);
-
-            if (!violations.isEmpty()) {
-                for (var violation : violations) {
-                    System.out.printf("%s: %s%n",
-                            violation.getPropertyPath(), violation.getMessage());
-                }
-                return;
-            }
-
-            try (var connection = DriverManager.getConnection(url, user, password)) {
-                int inserted = new InventoryRepository().insert(connection, dto);
-                System.out.println("Додано залишків: " + inserted);
-            }
-        }
+        log.info("Application finished");
     }
 }
