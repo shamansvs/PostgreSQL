@@ -1,4 +1,6 @@
-package com.vitalii.postgresql;
+package com.vitalii.postgresql.repository;
+
+import com.vitalii.postgresql.dto.InventoryDto;
 
 import java.sql.Connection;
 import java.sql.SQLException;

@@ -1,4 +1,4 @@
-package com.vitalii.postgresql;
+package com.vitalii.postgresql.dto;
 
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
