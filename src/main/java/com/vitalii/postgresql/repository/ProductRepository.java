@@ -1,4 +1,4 @@
-package com.vitalii.postgresql;
+package com.vitalii.postgresql.repository;
 
 import java.sql.Connection;
 import java.sql.SQLException;
